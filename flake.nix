@@ -1,0 +1,49 @@
+{
+  description = "Glulx interpreter benchmark ROM, built with Inform 6";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    inform6-src = {
+      url = "github:DavidKinder/Inform6";
+      flake = false;
+    };
+    cheapglk-src = {
+      url = "github:erkyrath/cheapglk";
+      flake = false;
+    };
+    # Override with your local tree to test uncommitted changes:
+    #   nix build .#if6-bench-results --override-input garglk-src path:$HOME/git/garglk
+    garglk-src = {
+      url = "github:garglk/garglk";
+      flake = false;
+    };
+  };
+
+  outputs = inputs @ { self, nixpkgs, ... }:
+    let
+      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      forAllSystems = f: nixpkgs.lib.genAttrs systems f;
+      pkgsFor = system: import nixpkgs {
+        inherit system;
+        overlays = [ self.overlays.default ];
+      };
+    in
+    {
+      overlays.default = import ./overlay.nix { inherit inputs; };
+
+      packages = forAllSystems (system:
+        let pkgs = pkgsFor system;
+        in {
+          inherit (pkgs) inform6 cheapglk git-cheapglk if6-bench-rom if6-bench-results;
+          default = pkgs.if6-bench-rom;
+        });
+
+      devShells = forAllSystems (system:
+        let pkgs = pkgsFor system;
+        in {
+          default = pkgs.mkShell {
+            packages = [ pkgs.inform6 ];
+          };
+        });
+    };
+}

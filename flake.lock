@@ -1,0 +1,78 @@
+{
+  "nodes": {
+    "cheapglk-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1749143350,
+        "narHash": "sha256-GQxka6WwJzozIsI3MMhz2Zlc1sRCX7HT3RDPuL6FBaY=",
+        "owner": "erkyrath",
+        "repo": "cheapglk",
+        "rev": "14d8aaf6e4150669762bd4646a5368e75c1eeee6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "cheapglk",
+        "type": "github"
+      }
+    },
+    "garglk-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1783563909,
+        "narHash": "sha256-aHwXUQIAmn8jTKWQzYVI7l/jVGfxGwjOX0ut4DyD0a4=",
+        "owner": "garglk",
+        "repo": "garglk",
+        "rev": "66bebce41d14dccc751745f381ad28e880a30f94",
+        "type": "github"
+      },
+      "original": {
+        "owner": "garglk",
+        "repo": "garglk",
+        "type": "github"
+      }
+    },
+    "inform6-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777261693,
+        "narHash": "sha256-/gG8emzagB/1IGKM3U2FhJyJZoG5FPqPGM/xzXTSYRY=",
+        "owner": "DavidKinder",
+        "repo": "Inform6",
+        "rev": "d1066bc214a45ee0f600d2ae7f94ad0210606317",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DavidKinder",
+        "repo": "Inform6",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1783522502,
+        "narHash": "sha256-iffAls3iaNTyJC2faYcUXSI+Gp02cDjYl+MygxKl2GI=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "0bb7ec54c8483066ec9d7720e780a5caa71f8612",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "cheapglk-src": "cheapglk-src",
+        "garglk-src": "garglk-src",
+        "inform6-src": "inform6-src",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

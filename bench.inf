@@ -1,0 +1,136 @@
+! bench.inf — self-timing Glulx benchmark ROM for A/B-testing interpreter builds.
+!
+! Runs with zero input: opens a window, times four workloads using
+! glk_current_time(), prints the results, then exits. Designed to stress
+! the interpreter paths affected by dispatch-related build flags
+! (USE_DIRECT_THREADING, per-instruction glk_tick, LTO):
+!
+!   alu    — arithmetic/branch dispatch density
+!   call   — function call/return stubs (recursive fib)
+!   mem    — main-memory array load/store (aload/astore)
+!   string — compressed (Huffman) string decoding, output to the null
+!            I/O system so no Glk rendering is measured
+!
+! Compile with: inform6 -G -~S bench.inf
+
+Constant ALU_ITER    20000000;
+Constant CALL_OUTER  300;      ! times fib(24)
+Constant MEM_ITER    50000000;
+Constant STR_ITER    400000;
+
+Constant LOREM "Lorem ipsum dolor sit amet, consectetur adipiscing elit,
+    sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+    Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+    nisi ut aliquip ex ea commodo consequat.";
+
+! ------------------------------------------------------------------
+! Minimal Glk wrappers (arguments pushed in reverse; see Glulx spec)
+
+[ glk_window_open split method size wintype rock ret;
+    @push rock; @push wintype; @push size; @push method; @push split;
+    @glk $23 5 ret;
+    return ret;
+];
+
+[ glk_set_window win ret;
+    @push win; @glk $2F 1 ret;
+    return ret;
+];
+
+[ glk_current_time tv ret;
+    @push tv; @glk $160 1 ret;
+    return ret;
+];
+
+[ glk_exit ret;
+    @glk $01 0 ret;
+    return ret;
+];
+
+! ------------------------------------------------------------------
+! Timing helpers. Millisecond clock folded into 32 bits: wraps every
+! ~27.8 hours, Elapsed() corrects a single wrap.
+
+Array gg_tv --> 3;   ! glktimeval: high_sec, low_sec, microsec
+
+[ NowMS;
+    glk_current_time(gg_tv);
+    return ((gg_tv-->1) % 100000) * 1000 + (gg_tv-->2) / 1000;
+];
+
+[ Elapsed t0 t1 d;
+    d = t1 - t0;
+    if (d < 0) d = d + 100000000;
+    return d;
+];
+
+! ------------------------------------------------------------------
+! Workloads
+
+Global sink;   ! accumulator so results are "used" and loops stay honest
+
+[ BenchALU i x;
+    x = 1;
+    for (i = 0 : i < ALU_ITER : i++) {
+        x = x * 31 + i;
+        x = x - (x / 7);
+        if (x > 100000000) x = x - 100000000;
+    }
+    sink = sink + x;
+];
+
+[ Fib n;
+    if (n < 2) return n;
+    return Fib(n - 1) + Fib(n - 2);
+];
+
+[ BenchCall i;
+    for (i = 0 : i < CALL_OUTER : i++)
+        sink = sink + Fib(24);
+];
+
+Array membuf --> 1024;
+
+[ BenchMem i x;
+    for (i = 0 : i < MEM_ITER : i++) {
+        membuf-->(i & 1023) = i;
+        x = x + membuf-->((i * 7) & 1023);
+    }
+    sink = sink + x;
+];
+
+[ BenchStr i;
+    @setiosys 0 0;   ! null I/O: decode strings, render nothing
+    for (i = 0 : i < STR_ITER : i++)
+        print (string) LOREM;
+    @setiosys 2 0;   ! back to Glk
+];
+
+! ------------------------------------------------------------------
+
+[ RunOne name func t0 t1;
+    print (string) name, ": ";
+    t0 = NowMS();
+    func();
+    t1 = NowMS();
+    print Elapsed(t0, t1), " ms^";
+    return Elapsed(t0, t1);
+];
+
+[ Main win total;
+    @setiosys 2 0;
+    win = glk_window_open(0, 0, 0, 3, 0);   ! wintype_TextBuffer
+    glk_set_window(win);
+
+    print "if6-bench: Glulx interpreter benchmark^^";
+
+    total = total + RunOne("alu   ", BenchALU);
+    total = total + RunOne("call  ", BenchCall);
+    total = total + RunOne("mem   ", BenchMem);
+    total = total + RunOne("string", BenchStr);
+
+    print "^total : ", total, " ms^";
+    print "(sink ", sink, ")^";
+
+    glk_exit();
+];
