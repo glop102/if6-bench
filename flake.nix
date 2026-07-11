@@ -11,10 +11,11 @@
       url = "github:erkyrath/cheapglk";
       flake = false;
     };
-    # Override with your local tree to test uncommitted changes:
-    #   nix build .#if6-bench-results --override-input garglk-src path:$HOME/git/garglk
+    # Latest garglk release tag. Override with your local tree to test
+    # uncommitted changes:
+    #   nix build .#git-garglk --override-input garglk-src path:$HOME/git/garglk
     garglk-src = {
-      url = "github:garglk/garglk";
+      url = "github:garglk/garglk/2026.1.1";
       flake = false;
     };
   };
@@ -34,8 +35,22 @@
       packages = forAllSystems (system:
         let pkgs = pkgsFor system;
         in {
-          inherit (pkgs) inform6 cheapglk git-cheapglk if6-bench-rom if6-bench-results;
+          inherit (pkgs) inform6 cheapglk git-cheapglk git-garglk if6-bench-rom
+            if6-bench-results bench-garglk-gui bench-garglk-offscreen;
           default = pkgs.if6-bench-rom;
+        });
+
+      apps = forAllSystems (system:
+        let pkgs = pkgsFor system;
+        in {
+          bench-gui = {
+            type = "app";
+            program = nixpkgs.lib.getExe pkgs.bench-garglk-gui;
+          };
+          bench-offscreen = {
+            type = "app";
+            program = nixpkgs.lib.getExe pkgs.bench-garglk-offscreen;
+          };
         });
 
       devShells = forAllSystems (system:
