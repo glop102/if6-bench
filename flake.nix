@@ -15,7 +15,7 @@
     # uncommitted changes:
     #   nix build .#git-garglk --override-input garglk-src path:$HOME/git/garglk
     garglk-src = {
-      url = "github:garglk/garglk/2026.1.1";
+      url = "github:garglk/garglk";
       flake = false;
     };
   };

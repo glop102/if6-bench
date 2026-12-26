@@ -19,16 +19,15 @@
     "garglk-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1770524336,
-        "narHash": "sha256-cBFsxbXQa2xqCwW6Gd90vupAykkHvRjeM5yjA383doQ=",
+        "lastModified": 1797217808,
+        "narHash": "sha256-R4oF4S4C4IXTgzi1zWXe94fRiNz3pPlYrdnLU+LGfp0=",
         "owner": "garglk",
         "repo": "garglk",
-        "rev": "2c35c9349f95e5b8367acd7ff7f3d8af151dc9dc",
+        "rev": "5dae68538b4d6661c04e93d6f54e9ebf706fcd35",
         "type": "github"
       },
       "original": {
         "owner": "garglk",
-        "ref": "2026.1.1",
         "repo": "garglk",
         "type": "github"
       }
