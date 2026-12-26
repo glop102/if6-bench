@@ -11,7 +11,6 @@
 , libGL
 , src
 , macros ? [ ]
-, undefMacros ? [ ]
 }:
 
 # Full Gargoyle (Qt6) built directly from the garglk-src input, with only
@@ -22,8 +21,7 @@
 #
 # `macros` injects extra -D defines (e.g. [ "USE_DIRECT_THREADING" ])
 # without patching the garglk CMakeLists. Only terps/git inspects these
-# macros, so applying them globally is harmless. `undefMacros` does the
-# opposite with -U, overriding anything the CMakeLists itself defines.
+# macros, so applying them globally is harmless.
 #
 # Run the benchmark with:
 #   result/bin/gargoyle bench.gblorb          (via the launcher)
@@ -69,11 +67,11 @@ stdenv.mkDerivation {
     "-DWITH_TAYLOR=OFF"
   ];
 
-  env = lib.optionalAttrs (macros != [ ] || undefMacros != [ ]) {
-    NIX_CFLAGS_COMPILE = toString (map (m: "-D${m}") macros ++ map (m: "-U${m}") undefMacros);
+  env = lib.optionalAttrs (macros != [ ]) {
+    NIX_CFLAGS_COMPILE = toString (map (m: "-D${m}") macros);
   };
 
-  passthru = { inherit macros undefMacros; };
+  passthru = { inherit macros; };
 
   meta = {
     description = "Gargoyle with only the git Glulx interpreter, for benchmarking";

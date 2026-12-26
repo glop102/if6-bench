@@ -36,12 +36,9 @@
         let pkgs = pkgsFor system;
         in {
           inherit (pkgs) inform6 cheapglk git-cheapglk git-garglk if6-bench-rom
-            if6-bench-results bench-garglk-gui bench-garglk-offscreen
-            bench-garglk-variants;
+            if6-bench-results bench-garglk-gui bench-garglk-offscreen;
           default = pkgs.if6-bench-rom;
-        }
-        // nixpkgs.lib.mapAttrs' (name: nixpkgs.lib.nameValuePair "git-garglk-${name}")
-          pkgs.git-garglk-variants);
+        });
 
       apps = forAllSystems (system:
         let pkgs = pkgsFor system;
@@ -53,10 +50,6 @@
           bench-offscreen = {
             type = "app";
             program = nixpkgs.lib.getExe pkgs.bench-garglk-offscreen;
-          };
-          bench-variants = {
-            type = "app";
-            program = nixpkgs.lib.getExe pkgs.bench-garglk-variants;
           };
         });
 
