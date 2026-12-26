@@ -40,10 +40,12 @@ pkgs/
   cheapglk.nix             Plotkin's minimal stdio Glk (headless harness)
   git-cheapglk.nix         the git terp from garglk's tree linked against
                            CheapGlk; `macros` selects build defines
+  git-garglk-variants.nix  dispatch/tick configurations of git-garglk
   git-garglk.nix           full Gargoyle (Qt6, minimal, patchless) built from
                            garglk-src with only the git terp; also takes `macros`
 tests/
   bench-results.nix        CLI variant matrix, results written to $out
+  bench-garglk-variants.nix compares the git-garglk variants
   bench-garglk-run.nix     runner for real-garglk runs (gui/offscreen modes)
 ```
 
@@ -81,7 +83,28 @@ nix run .#bench-offscreen --override-input garglk-src path:$HOME/git/garglk -- m
 This rebuilds Gargoyle from that tree and benchmarks it. Compare the new file
 in `results/` against a baseline run of the unpatched tree.
 
-### Testing interpreter build flags
+### Comparing dispatch variants
+
+```sh
+nix run .#bench-variants                 # 3 rounds
+nix run .#bench-variants --override-input garglk-src path:$HOME/git/garglk -- 5
+```
+
+Builds real Gargoyle in each configuration below, runs them offscreen in
+alternating rounds, and prints the median of each workload. The raw reports go
+in `./results/variants-<timestamp>/`.
+
+| variant | dispatch | `glk_tick` |
+|---|---|---|
+| `switch` | `switch` | on |
+| `direct` | `USE_DIRECT_THREADING` | on, if the source ticks in that mode |
+| `direct-notick` | `USE_DIRECT_THREADING` | off |
+
+Each variant forces its macros on or off, whatever garglk's `CMakeLists.txt`
+sets. They are defined in `pkgs/git-garglk-variants.nix`, and each is also a
+package (`nix build .#git-garglk-direct`).
+
+### Testing other build flags
 
 Both interpreter packages take a `macros` list that becomes `-D` defines, so
 flag variants need no source edits:
