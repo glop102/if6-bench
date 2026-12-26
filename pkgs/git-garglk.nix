@@ -61,6 +61,7 @@ stdenv.mkDerivation {
     "-DWITH_MAGNETIC=OFF"
     "-DWITH_PLUS=OFF"
     "-DWITH_SCARE=OFF"
+    "-DWITH_SCARIER=OFF"
     "-DWITH_SCOTT=OFF"
     "-DWITH_TADS=OFF"
     "-DWITH_TAYLOR=OFF"
