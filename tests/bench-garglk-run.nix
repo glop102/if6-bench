@@ -1,45 +1,49 @@
-{ lib, writeShellApplication, coreutils, git-garglk, if6-bench-rom, mode ? "gui" }:
+{ writeShellApplication, coreutils, git-garglk, if6-bench-rom, mode ? "gui" }:
 
-# Runs the benchmark ROM in real garglk and collects the results file
-# into ./results/ in the invoking directory. Two modes:
-#   gui       — opens the normal Gargoyle window on your display
-#   offscreen — QT_QPA_PLATFORM=offscreen, fully headless
+# Runs the benchmark ROM in real garglk and prints the results. Two modes:
+#   gui       — a normal Gargoyle window, with no settings changed
+#   offscreen — headless; exits by itself instead of waiting for a key
 #
-# Both produce identical result files, named by mode (or a custom label
-# passed as $1). The ROM is copied to a temp dir first because it writes
-# benchresult.txt next to the game file, and the Nix store is read-only;
-# the temp dir also carries a garglk.ini so the run doesn't hang on the
-# "press any key to exit" prompt.
-#
-# Set BENCH_TERP to an alternate git interpreter binary to test variant
-# builds against the same ROM.
+# The ROM runs from a temp dir because it reports its results through a
+# file next to the game file, and the Nix store is read-only. Results are
+# only kept, in ./results/, if a name is given as $1.
 
+let
+  offscreen = mode == "offscreen";
+  rom = if6-bench-rom.override { saveReport = true; showProgress = !offscreen; };
+in
 writeShellApplication {
   name = "bench-garglk-${mode}";
   runtimeInputs = [ coreutils ];
   text = ''
-    label="''${1:-${mode}}"
+    name="''${1:-}"
 
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
+    cp ${rom}/bench.gblorb "$tmp/"
 
-    cp ${if6-bench-rom}/bench.gblorb "$tmp/"
-    printf 'wait_on_quit 0\n' > "$tmp/garglk.ini"
-
-    terp="''${BENCH_TERP:-${git-garglk}/libexec/gargoyle/git}"
-
-    ${lib.optionalString (mode == "offscreen") ''export QT_QPA_PLATFORM=offscreen''}
-    (cd "$tmp" && "$terp" bench.gblorb)
+    echo "gargoyle: ${git-garglk} (source: ${git-garglk.version})"
+    ${if offscreen then ''
+      printf 'wait_on_quit 0\n' > "$tmp/garglk.ini"
+      export QT_QPA_PLATFORM=offscreen
+      echo "changed settings: wait_on_quit 0, QT_QPA_PLATFORM=offscreen"
+    '' else ''
+      echo "changed settings: none; press a key in the window when it's done"
+    ''}
+    (cd "$tmp" && ${git-garglk}/libexec/gargoyle/git bench.gblorb)
 
     if [ ! -f "$tmp/benchresult.txt" ]; then
       echo "error: run produced no benchresult.txt" >&2
       exit 1
     fi
 
-    mkdir -p results
-    out="results/bench-$label-$(date +%Y%m%d-%H%M%S).txt"
-    cp "$tmp/benchresult.txt" "$out"
-    echo "results saved to $out:"
-    cat "$out"
+    cat "$tmp/benchresult.txt"
+
+    if [ -n "$name" ]; then
+      mkdir -p results
+      out="results/bench-$name-$(date +%Y%m%d-%H%M%S).txt"
+      cp "$tmp/benchresult.txt" "$out"
+      echo "saved to $out"
+    fi
   '';
 }

@@ -1,4 +1,7 @@
-{ stdenvNoCC, inform6, python3 }:
+{ stdenvNoCC, inform6, python3
+, showProgress ? true  # redraw the window as each result comes in
+, saveReport ? false   # write benchresult.txt next to the game file
+}:
 
 stdenvNoCC.mkDerivation {
   pname = "if6-bench-rom";
@@ -16,7 +19,8 @@ stdenvNoCC.mkDerivation {
   # under a Glk library without graphics support).
   buildPhase = ''
     runHook preBuild
-    inform6 -G '-~S' bench.inf
+    inform6 -G '-~S' '$#SHOW_PROGRESS=${if showProgress then "1" else "0"}' \
+      '$#SAVE_REPORT=${if saveReport then "1" else "0"}' bench.inf
     python3 mkblorb.py bench.ulx bench.gblorb
     runHook postBuild
   '';

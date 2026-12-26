@@ -8,8 +8,7 @@ code changes actually cost or save, in real Gargoyle?**
 The benchmark is a self-timing Glulx ROM written in raw Inform 6. It needs no
 player input: it opens a window, times its workloads with `glk_current_time()`
 from inside the VM (so Qt startup and window teardown never pollute the
-numbers), prints a report, writes the same report to `benchresult.txt` next to
-the game file, and exits.
+numbers), prints the results as they come in, and exits.
 
 Workloads:
 
@@ -47,54 +46,53 @@ tests/
   bench-garglk-run.nix     runner for real-garglk runs (gui/offscreen modes)
 ```
 
+## The ROM on its own
+
+```sh
+nix build     # result/bench.gblorb and result/bench.ulx
+```
+
+`bench.gblorb` is an ordinary game file: open it in any Gargoyle, and read the
+results in the window. It changes no settings and writes no files.
+
+Two build options exist, as arguments to `pkgs/bench-rom`:
+
+| option | default | effect |
+|---|---|---|
+| `showProgress` | on | redraws the window as each result comes in, outside the timed regions |
+| `saveReport` | off | also writes the results to `benchresult.txt` next to the game file |
+
 ## Running benchmarks
 
 ### Against real garglk (the numbers that matter)
 
 ```sh
-nix run .#bench-offscreen          # headless (QT_QPA_PLATFORM=offscreen)
-nix run .#bench-gui                # watch it run in a real window
+nix run .#bench-gui                # in a real window; press a key to close it
+nix run .#bench-offscreen          # headless, exits by itself
 ```
 
-Both copy `bench.gblorb` into a temp dir (the ROM writes its results file next
-to the game file, and the Nix store is read-only), drop a `garglk.ini` with
-`wait_on_quit 0` so the run never blocks on a keypress, and save the report to
-`./results/bench-<label>-<timestamp>.txt`. Pass an argument to set the label:
+Both print the results in the terminal. Give a name to also save them, to
+`./results/bench-<name>-<timestamp>.txt`:
 
 ```sh
 nix run .#bench-offscreen -- my-experiment
 ```
 
-Offscreen and GUI runs produce the same file format, so results are directly
-comparable. CPU numbers are essentially identical between the two modes;
-garglk's drawing is software rasterization into internal buffers either way.
+Both use a ROM built with `saveReport`, in a temp dir, since that's how the
+results get back to the terminal. `bench-offscreen` also turns off
+`showProgress`, sets `QT_QPA_PLATFORM=offscreen`, and puts `wait_on_quit 0` in
+a temporary `garglk.ini`, as there's nobody to press a key. `bench-gui` changes
+no Gargoyle settings.
 
 ### Testing your local garglk tree
 
-`garglk-src` is pinned to the latest garglk release tag. Point it at a working
-tree (uncommitted changes included) with:
+`garglk-src` is pinned to a garglk release tag. Point it at a branch of a local
+clone (committed changes only), or at a working tree as it is:
 
 ```sh
-nix run .#bench-offscreen --override-input garglk-src path:$HOME/git/garglk -- my-patch
+nix run .#bench-offscreen --override-input garglk-src "git+file://$HOME/git/garglk?ref=master"
+nix run .#bench-offscreen --override-input garglk-src path:$HOME/git/garglk
 ```
-
-This rebuilds Gargoyle from that tree and benchmarks it. Compare the new file
-in `results/` against a baseline run of the unpatched tree.
-
-### Testing interpreter build flags
-
-Both interpreter packages take a `macros` list that becomes `-D` defines, so
-flag variants need no source edits:
-
-```sh
-nix build --impure --expr \
-  '(builtins.getFlake (toString ./.)).packages.x86_64-linux.git-garglk.override
-     { macros = [ "USE_DIRECT_THREADING" ]; }'
-BENCH_TERP=./result/libexec/gargoyle/git nix run .#bench-offscreen -- direct
-```
-
-The `BENCH_TERP` environment variable makes the runner use any git terp binary
-you hand it, against the same ROM and config.
 
 ### Quick CLI iteration (CheapGlk, no GUI stack)
 

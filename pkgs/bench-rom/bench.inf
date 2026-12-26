@@ -12,6 +12,13 @@
 !            I/O system so no Glk rendering is measured
 !
 ! Compile with: inform6 -G -~S bench.inf
+!
+! Options, set on the command line as e.g. '$#SHOW_PROGRESS=0':
+!   SHOW_PROGRESS — redraw the window as each result comes in (default 1)
+!   SAVE_REPORT   — also write the results to benchresult.txt (default 0)
+
+Default SHOW_PROGRESS 1;
+Default SAVE_REPORT 0;
 
 Constant ALU_ITER    20000000;
 Constant CALL_OUTER  300;      ! times fib(24)
@@ -95,6 +102,11 @@ Constant LOREM "Lorem ipsum dolor sit amet, consectetur adipiscing elit,
     return ret;
 ];
 
+[ glk_select_poll ev ret;
+    @push ev; @glk $C1 1 ret;
+    return ret;
+];
+
 [ glk_exit ret;
     @glk $01 0 ret;
     return ret;
@@ -115,6 +127,21 @@ Array gg_tv --> 3;   ! glktimeval: high_sec, low_sec, microsec
     d = t1 - t0;
     if (d < 0) d = d + 100000000;
     return d;
+];
+
+! ------------------------------------------------------------------
+! Libraries may only draw new text when the game asks for input, which
+! this never does, so poll for events instead. The first poll draws the
+! text and the second lets it reach the screen. Only call this outside
+! the timed regions.
+
+Array gg_event --> 4;
+
+[ ShowProgress;
+    if (SHOW_PROGRESS) {
+        glk_select_poll(gg_event);
+        glk_select_poll(gg_event);
+    }
 ];
 
 ! ------------------------------------------------------------------
@@ -206,6 +233,7 @@ Array gh_arr --> 1;
 
 [ RunRate name func batch idx  n t0 el;
     print (string) name, ": ";
+    ShowProgress();
     n = 0;
     t0 = NowMS();
     for (::) {
@@ -219,6 +247,7 @@ Array gh_arr --> 1;
     gfx_el-->idx = el;
     print n, " ops in ", el, " ms (", (n / el) * 1000 + ((n % el) * 1000) / el,
         " ops/sec)^";
+    ShowProgress();
 ];
 
 [ BenchGraphics;
@@ -257,10 +286,12 @@ Array gh_arr --> 1;
 
 [ RunOne name func t0 t1;
     print (string) name, ": ";
+    ShowProgress();
     t0 = NowMS();
     func();
     t1 = NowMS();
     print Elapsed(t0, t1), " ms^";
+    ShowProgress();
     return Elapsed(t0, t1);
 ];
 
@@ -321,7 +352,7 @@ Array res_fname -> $E0 'b' 'e' 'n' 'c' 'h' 'r' 'e' 's' 'u' 'l' 't' 0;
 
     BenchGraphics();
 
-    SaveReport();
+    if (SAVE_REPORT) SaveReport();
 
     glk_exit();
 ];
