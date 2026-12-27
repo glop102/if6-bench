@@ -1,4 +1,4 @@
-{ lib, stdenv, src }:
+{ stdenv, src }:
 
 stdenv.mkDerivation {
   pname = "cheapglk";
@@ -14,9 +14,4 @@ stdenv.mkDerivation {
     cp *.h "$out/include/"
     runHook postInstall
   '';
-
-  meta = {
-    description = "Minimal stdio reference implementation of the Glk API";
-    homepage = "https://github.com/erkyrath/cheapglk";
-  };
 }

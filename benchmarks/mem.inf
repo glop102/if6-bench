@@ -1,0 +1,18 @@
+!% -~S
+! Array loads and stores.
+Include ">window.h";
+
+Array membuf --> 1024;
+
+[ Work i x;
+    for (i = 0 : i < 5000000 : i++) {
+        membuf-->(i & 1023) = i;
+        x = x + membuf-->((i * 7) & 1023);
+    }
+    return x;
+];
+
+[ Main;
+    OpenWindow();
+    print Work(), "^";
+];

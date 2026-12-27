@@ -1,12 +1,7 @@
-{ inputs }:
-
-final: prev: {
+inputs: final: prev: {
   inform6 = final.callPackage ./pkgs/inform6.nix { src = inputs.inform6-src; };
+  inform6-llvm = inputs.inform6-llvm.packages.${final.stdenv.hostPlatform.system}.inform6-llvm;
   cheapglk = final.callPackage ./pkgs/cheapglk.nix { src = inputs.cheapglk-src; };
-  git-cheapglk = final.callPackage ./pkgs/git-cheapglk.nix { src = inputs.garglk-src; };
-  git-garglk = final.callPackage ./pkgs/git-garglk.nix { src = inputs.garglk-src; };
-  if6-bench-rom = final.callPackage ./pkgs/bench-rom { };
-  if6-bench-results = final.callPackage ./tests/bench-results.nix { };
-  bench-garglk-gui = final.callPackage ./tests/bench-garglk-run.nix { };
-  bench-garglk-offscreen = final.callPackage ./tests/bench-garglk-run.nix { mode = "offscreen"; };
+  glulxe = final.callPackage ./pkgs/glulxe.nix { src = inputs.glulxe-src; };
+  if6-bench = final.callPackage ./bench.nix { inherit (inputs) inform6lib inform6-testing; };
 }

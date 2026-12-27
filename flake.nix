@@ -1,8 +1,12 @@
 {
-  description = "Glulx interpreter benchmark ROM, built with Inform 6";
+  description = "Benchmark of upstream Inform 6 against inform6-llvm";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    inform6-llvm = {
+      url = "git+ssh://git@github.com/glop102/inform6-llvm";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     inform6-src = {
       url = "github:DavidKinder/Inform6";
       flake = false;
@@ -11,54 +15,24 @@
       url = "github:erkyrath/cheapglk";
       flake = false;
     };
-    # Latest garglk release tag. Override with your local tree to test
-    # uncommitted changes:
-    #   nix build .#git-garglk --override-input garglk-src path:$HOME/git/garglk
-    garglk-src = {
-      url = "github:garglk/garglk";
+    glulxe-src = {
+      url = "github:erkyrath/glulxe";
+      flake = false;
+    };
+    # Library for cloak.
+    inform6lib = {
+      url = "gitlab:DavidGriffith/inform6lib";
+      flake = false;
+    };
+    # Source and library for advent.
+    inform6-testing = {
+      url = "github:erkyrath/Inform6-Testing";
       flake = false;
     };
   };
 
-  outputs = inputs @ { self, nixpkgs, ... }:
-    let
-      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems f;
-      pkgsFor = system: import nixpkgs {
-        inherit system;
-        overlays = [ self.overlays.default ];
-      };
-    in
-    {
-      overlays.default = import ./overlay.nix { inherit inputs; };
-
-      packages = forAllSystems (system:
-        let pkgs = pkgsFor system;
-        in {
-          inherit (pkgs) inform6 cheapglk git-cheapglk git-garglk if6-bench-rom
-            if6-bench-results bench-garglk-gui bench-garglk-offscreen;
-          default = pkgs.if6-bench-rom;
-        });
-
-      apps = forAllSystems (system:
-        let pkgs = pkgsFor system;
-        in {
-          bench-gui = {
-            type = "app";
-            program = nixpkgs.lib.getExe pkgs.bench-garglk-gui;
-          };
-          bench-offscreen = {
-            type = "app";
-            program = nixpkgs.lib.getExe pkgs.bench-garglk-offscreen;
-          };
-        });
-
-      devShells = forAllSystems (system:
-        let pkgs = pkgsFor system;
-        in {
-          default = pkgs.mkShell {
-            packages = [ pkgs.inform6 ];
-          };
-        });
-    };
+  outputs = inputs: {
+    packages.x86_64-linux.default =
+      (inputs.nixpkgs.legacyPackages.x86_64-linux.extend (import ./overlay.nix inputs)).if6-bench;
+  };
 }

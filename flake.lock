@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "cheapglk": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1749143350,
+        "narHash": "sha256-GQxka6WwJzozIsI3MMhz2Zlc1sRCX7HT3RDPuL6FBaY=",
+        "owner": "erkyrath",
+        "repo": "cheapglk",
+        "rev": "14d8aaf6e4150669762bd4646a5368e75c1eeee6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "cheapglk",
+        "type": "github"
+      }
+    },
     "cheapglk-src": {
       "flake": false,
       "locked": {
@@ -16,20 +32,80 @@
         "type": "github"
       }
     },
-    "garglk-src": {
-      "flake": false,
+    "flake-utils": {
+      "inputs": {
+        "systems": "systems"
+      },
       "locked": {
-        "lastModified": 1797217808,
-        "narHash": "sha256-R4oF4S4C4IXTgzi1zWXe94fRiNz3pPlYrdnLU+LGfp0=",
-        "owner": "garglk",
-        "repo": "garglk",
-        "rev": "5dae68538b4d6661c04e93d6f54e9ebf706fcd35",
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
         "type": "github"
       },
       "original": {
-        "owner": "garglk",
-        "repo": "garglk",
+        "owner": "numtide",
+        "repo": "flake-utils",
         "type": "github"
+      }
+    },
+    "glulxe": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1778019147,
+        "narHash": "sha256-zoHdHJogmx5au9BCO2Sdr2gzRYccl6J/S3V/SZnE9cw=",
+        "owner": "erkyrath",
+        "repo": "glulxe",
+        "rev": "56ab8743bab565de307bd892c555d8d8897ed517",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "glulxe",
+        "type": "github"
+      }
+    },
+    "glulxe-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1778019147,
+        "narHash": "sha256-zoHdHJogmx5au9BCO2Sdr2gzRYccl6J/S3V/SZnE9cw=",
+        "owner": "erkyrath",
+        "repo": "glulxe",
+        "rev": "56ab8743bab565de307bd892c555d8d8897ed517",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "glulxe",
+        "type": "github"
+      }
+    },
+    "inform6-llvm": {
+      "inputs": {
+        "cheapglk": "cheapglk",
+        "flake-utils": "flake-utils",
+        "glulxe": "glulxe",
+        "inform6-testing": "inform6-testing",
+        "inform6-upstream": "inform6-upstream",
+        "inform6lib": "inform6lib",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1785638703,
+        "narHash": "sha256-Em+S0NX11qOsKiGaH3Lgjdr0bT71ClYH1SvVlZMQkcc=",
+        "ref": "refs/heads/master",
+        "rev": "79a29fc44821b28ed56cc9c77ab13f8eeaabf119",
+        "revCount": 2168,
+        "type": "git",
+        "url": "ssh://git@github.com/glop102/inform6-llvm"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/glop102/inform6-llvm"
       }
     },
     "inform6-src": {
@@ -46,6 +122,87 @@
         "owner": "DavidKinder",
         "repo": "Inform6",
         "type": "github"
+      }
+    },
+    "inform6-testing": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777331561,
+        "narHash": "sha256-V62kO2L4zJOCYNMkZM/ZdFKB++LN1qmm0rneHFG/O4s=",
+        "owner": "erkyrath",
+        "repo": "Inform6-Testing",
+        "rev": "c6aae29dfaaec9ebb511bbb5be2cad9ecb0b7156",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "Inform6-Testing",
+        "type": "github"
+      }
+    },
+    "inform6-testing_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794532231,
+        "narHash": "sha256-hirT6hPHwjehm/J2KWrkCj/W+rtmAzucmTpt1BEzlXI=",
+        "owner": "erkyrath",
+        "repo": "Inform6-Testing",
+        "rev": "885cc2bfe73077af0592a92ac6133ae9a54a173f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "erkyrath",
+        "repo": "Inform6-Testing",
+        "type": "github"
+      }
+    },
+    "inform6-upstream": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1777261693,
+        "narHash": "sha256-/gG8emzagB/1IGKM3U2FhJyJZoG5FPqPGM/xzXTSYRY=",
+        "owner": "DavidKinder",
+        "repo": "Inform6",
+        "rev": "d1066bc214a45ee0f600d2ae7f94ad0210606317",
+        "type": "github"
+      },
+      "original": {
+        "owner": "DavidKinder",
+        "repo": "Inform6",
+        "rev": "d1066bc214a45ee0f600d2ae7f94ad0210606317",
+        "type": "github"
+      }
+    },
+    "inform6lib": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1766782116,
+        "narHash": "sha256-l+YwtKcOlthK1BPH6DgsDhkcPSiFvawSlA26WA3RxsE=",
+        "owner": "DavidGriffith",
+        "repo": "inform6lib",
+        "rev": "4f68343268c3ae96a429b7b334ccd80ba759239e",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "DavidGriffith",
+        "repo": "inform6lib",
+        "type": "gitlab"
+      }
+    },
+    "inform6lib_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1766782116,
+        "narHash": "sha256-l+YwtKcOlthK1BPH6DgsDhkcPSiFvawSlA26WA3RxsE=",
+        "owner": "DavidGriffith",
+        "repo": "inform6lib",
+        "rev": "4f68343268c3ae96a429b7b334ccd80ba759239e",
+        "type": "gitlab"
+      },
+      "original": {
+        "owner": "DavidGriffith",
+        "repo": "inform6lib",
+        "type": "gitlab"
       }
     },
     "nixpkgs": {
@@ -67,9 +224,27 @@
     "root": {
       "inputs": {
         "cheapglk-src": "cheapglk-src",
-        "garglk-src": "garglk-src",
+        "glulxe-src": "glulxe-src",
+        "inform6-llvm": "inform6-llvm",
         "inform6-src": "inform6-src",
+        "inform6-testing": "inform6-testing_2",
+        "inform6lib": "inform6lib_2",
         "nixpkgs": "nixpkgs"
+      }
+    },
+    "systems": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
       }
     }
   },

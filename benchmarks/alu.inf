@@ -1,0 +1,18 @@
+!% -~S
+! Arithmetic and branches.
+Include ">window.h";
+
+[ Work i x;
+    x = 1;
+    for (i = 0 : i < 5000000 : i++) {
+        x = x * 31 + i;
+        x = x - (x / 7);
+        if (x > 100000000) x = x - 100000000;
+    }
+    return x;
+];
+
+[ Main;
+    OpenWindow();
+    print Work(), "^";
+];

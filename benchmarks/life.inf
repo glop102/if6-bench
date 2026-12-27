@@ -1,0 +1,71 @@
+!% -~S
+! Conway's Game of Life on a torus: byte arrays, arithmetic and branches.
+! Prints a rolling hash of each generation's population.
+Include ">window.h";
+
+Constant GRIDW 64;
+Constant GRIDH 48;
+Constant CELLS = GRIDW * GRIDH;
+Constant GENS 500;
+Constant STIR_EVERY 100;     ! re-seed a random block so the soup never settles
+Constant SOUP_PCT 35;        ! initial live-cell density, percent
+
+Array grid1 -> CELLS;
+Array grid2 -> CELLS;
+
+Global cur;                  ! current generation (address of grid1/grid2)
+Global nxt;                  ! next generation being computed
+Global seed = 8675309;
+
+[ Rnd;
+    seed = seed * 1103515245 + 12345;
+    return (seed / $10000) & $7FFF;
+];
+
+[ SeedSoup i;
+    for (i = 0: i < CELLS: i++) {
+        if (Rnd() % 100 < SOUP_PCT) cur->i = 1; else cur->i = 0;
+    }
+];
+
+! Splat fresh soup over a random 16x16 block, keeping the grid active.
+[ Stir  bx by x y;
+    bx = Rnd() % (GRIDW-16);
+    by = Rnd() % (GRIDH-16);
+    for (y = 0: y < 16: y++)
+        for (x = 0: x < 16: x++)
+            if (Rnd() % 100 < SOUP_PCT) cur->((by+y)*GRIDW + bx+x) = 1;
+];
+
+! One generation: compute nxt from cur, return the new population.
+[ Step  x y n c pop row rowu rowd xl xr;
+    pop = 0;
+    for (y = 0: y < GRIDH: y++) {
+        row = y * GRIDW;
+        if (y == 0)         rowu = (GRIDH-1) * GRIDW; else rowu = row - GRIDW;
+        if (y == GRIDH-1)   rowd = 0;                 else rowd = row + GRIDW;
+        for (x = 0: x < GRIDW: x++) {
+            if (x == 0)        xl = GRIDW-1; else xl = x - 1;
+            if (x == GRIDW-1)  xr = 0;       else xr = x + 1;
+            n = cur->(rowu+xl) + cur->(rowu+x) + cur->(rowu+xr)
+              + cur->(row+xl)                  + cur->(row+xr)
+              + cur->(rowd+xl) + cur->(rowd+x) + cur->(rowd+xr);
+            c = cur->(row+x);
+            if (n == 3 || (n == 2 && c)) { nxt->(row+x) = 1; pop++; }
+            else nxt->(row+x) = 0;
+        }
+    }
+    return pop;
+];
+
+[ Main gen hash tmp;
+    OpenWindow();
+    cur = grid1; nxt = grid2;
+    SeedSoup();
+    for (gen = 1: gen <= GENS: gen++) {
+        hash = hash * 31 + Step();
+        tmp = cur; cur = nxt; nxt = tmp;
+        if (gen % STIR_EVERY == 0 && gen < GENS) Stir();
+    }
+    print hash, "^";
+];
