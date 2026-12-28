@@ -95,11 +95,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1785638703,
-        "narHash": "sha256-Em+S0NX11qOsKiGaH3Lgjdr0bT71ClYH1SvVlZMQkcc=",
+        "lastModified": 1798421786,
+        "narHash": "sha256-pT5nN7bGoU9ELKlOs5wBGS2rlXli8v2CgKiTPP9BFKE=",
         "ref": "refs/heads/master",
-        "rev": "79a29fc44821b28ed56cc9c77ab13f8eeaabf119",
-        "revCount": 2168,
+        "rev": "08874892fb5d920c2a7f8fb340b8d1332b7e54ba",
+        "revCount": 2176,
         "type": "git",
         "url": "ssh://git@github.com/glop102/inform6-llvm"
       },
@@ -127,11 +127,11 @@
     "inform6-testing": {
       "flake": false,
       "locked": {
-        "lastModified": 1777331561,
-        "narHash": "sha256-V62kO2L4zJOCYNMkZM/ZdFKB++LN1qmm0rneHFG/O4s=",
+        "lastModified": 1794532231,
+        "narHash": "sha256-hirT6hPHwjehm/J2KWrkCj/W+rtmAzucmTpt1BEzlXI=",
         "owner": "erkyrath",
         "repo": "Inform6-Testing",
-        "rev": "c6aae29dfaaec9ebb511bbb5be2cad9ecb0b7156",
+        "rev": "885cc2bfe73077af0592a92ac6133ae9a54a173f",
         "type": "github"
       },
       "original": {
