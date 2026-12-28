@@ -27,5 +27,6 @@ To move to the latest pushed compiler: `nix flake update inform6-llvm`.
 
 Everything runs on `glulxe`, the reference interpreter, using its profiler to count
 instructions. Counts are exact and repeat from run to run. Times come from a
-single run and vary by a few percent. "Output differs" means the two builds
+single run and vary by a few percent. A second table has the time and peak memory
+the compiler took, and the size of the story file. "Output differs" means the two builds
 didn't print the same thing, so their counts aren't comparable.

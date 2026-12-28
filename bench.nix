@@ -1,8 +1,8 @@
-{ lib, writeShellApplication, python3, glulxe, inform6, inform6-llvm, inform6lib, inform6-testing }:
+{ lib, writeShellApplication, python3, time, glulxe, inform6, inform6-llvm, inform6lib, inform6-testing }:
 
 writeShellApplication {
   name = "if6-bench";
-  runtimeInputs = [ python3 glulxe ];
+  runtimeInputs = [ python3 time glulxe ];
   runtimeEnv = {
     BENCHMARKS = ./benchmarks;
     INFORM6 = lib.getExe inform6;
