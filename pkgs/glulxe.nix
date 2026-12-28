@@ -1,14 +1,29 @@
-{ stdenv, cheapglk, src }:
+{ stdenv, src, cheapglk-src }:
 
 # The reference Glulx interpreter linked against CheapGlk, with its profiler
-# enabled and patched to report how many instructions it ran.
+# enabled to report how many instructions each routine ran.
 
+let
+  cheapglk = stdenv.mkDerivation {
+    pname = "cheapglk";
+    version = cheapglk-src.shortRev or "unstable";
+    src = cheapglk-src;
+
+    dontConfigure = true;
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm644 libcheapglk.a "$out/lib/libcheapglk.a"
+      mkdir -p "$out/include"
+      cp *.h "$out/include/"
+      runHook postInstall
+    '';
+  };
+in
 stdenv.mkDerivation {
   pname = "glulxe";
   version = src.shortRev or "unstable";
   inherit src;
-
-  patches = [ ./glulxe-instruction-count.patch ];
 
   dontConfigure = true;
 

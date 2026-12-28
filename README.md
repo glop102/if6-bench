@@ -6,7 +6,7 @@ instructions it executes. It only reports: nothing here is a pass/fail test.
 
 ```sh
 nix run                      # summary of every benchmark
-nix run . -- alu advent      # also break these down by routine and opcode
+nix run . -- alu advent      # also break these down by routine
 ```
 
 To test a local compiler tree, including uncommitted changes to tracked files:
@@ -20,12 +20,11 @@ To move to the latest pushed compiler: `nix flake update inform6-llvm`.
 | benchmark | what it is |
 |---|---|
 | `alu`, `call`, `mem` | small loops: arithmetic, function calls, array access |
-| `optimization-regressions` | tiny routines, each isolating one optimizer pattern |
 | `life` | Conway's Game of Life |
 | `cloak` | Cloak of Darkness, a scripted game using the Inform library |
 | `advent` | Colossal Cave, a full scripted playthrough |
 
-Everything runs on `glulxe`, the reference interpreter, patched to count
+Everything runs on `glulxe`, the reference interpreter, using its profiler to count
 instructions. Counts are exact and repeat from run to run. Times come from a
 single run and vary by a few percent. "Output differs" means the two builds
 didn't print the same thing, so their counts aren't comparable.

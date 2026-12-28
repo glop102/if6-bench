@@ -31,8 +31,19 @@
     };
   };
 
-  outputs = inputs: {
-    packages.x86_64-linux.default =
-      (inputs.nixpkgs.legacyPackages.x86_64-linux.extend (import ./overlay.nix inputs)).if6-bench;
-  };
+  outputs = inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = inputs.nixpkgs.legacyPackages.${system};
+    in {
+      packages.${system}.default = pkgs.callPackage ./bench.nix {
+        inherit (inputs) inform6lib inform6-testing;
+        inform6 = pkgs.callPackage ./pkgs/inform6.nix { src = inputs.inform6-src; };
+        inform6-llvm = inputs.inform6-llvm.packages.${system}.inform6-llvm;
+        glulxe = pkgs.callPackage ./pkgs/glulxe.nix {
+          src = inputs.glulxe-src;
+          inherit (inputs) cheapglk-src;
+        };
+      };
+    };
 }
