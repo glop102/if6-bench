@@ -95,11 +95,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798429501,
-        "narHash": "sha256-lFZKaE9f7+fgYKQpiQxmusstoskpxaoiHlV1bRMezlU=",
+        "lastModified": 1798431030,
+        "narHash": "sha256-It1w/5y5T3X/X7oxy+Y0/52EhPaqYC8qTPB2Sfjoqzw=",
         "ref": "refs/heads/master",
-        "rev": "51fab65522a909bc26057d75824355bc45b2a6c9",
-        "revCount": 2184,
+        "rev": "0209f14dd7c2b6c6fb204f3a9dd8e68a5eca6a7d",
+        "revCount": 2185,
         "type": "git",
         "url": "ssh://git@github.com/glop102/inform6-llvm"
       },
