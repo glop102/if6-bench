@@ -27,6 +27,7 @@ BENCHMARKS = {
               [f"+include_path={LIB}", "+language_name=english"], f"{HERE}/cloak.walk"),
     "advent": (f"{TESTING}/src/Advent.inf",
                [f"+include_path={TESTING}/i6lib-611"], f"{HERE}/advent.walk"),
+    "i7": (f"{TESTING}/src/i7-min-6M62-g.inf", [], f"{HERE}/i7.walk"),
 }
 
 

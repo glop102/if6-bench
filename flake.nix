@@ -24,7 +24,7 @@
       url = "gitlab:DavidGriffith/inform6lib";
       flake = false;
     };
-    # Source and library for advent.
+    # Source and library for advent, and the source for i7.
     inform6-testing = {
       url = "github:erkyrath/Inform6-Testing";
       flake = false;

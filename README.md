@@ -23,6 +23,7 @@ To move to the latest pushed compiler: `nix flake update inform6-llvm`.
 | `life` | Conway's Game of Life |
 | `cloak` | Cloak of Darkness, a scripted game using the Inform library |
 | `advent` | Colossal Cave, a full scripted playthrough |
+| `i7` | a one-room Inform 7 (6M62) game: Inform 7's runtime and parser |
 
 Everything runs on `glulxe`, the reference interpreter, using its profiler to count
 instructions. Counts are exact and repeat from run to run. Times come from a
