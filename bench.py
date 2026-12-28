@@ -86,27 +86,30 @@ def measure(compiler, source, args, script):
         names = {start + int(offset, 16): name for name, offset in
                  re.findall(r"^ *\d+ +(\S+) .* ([0-9a-f]{4,}) +Routine\b", build.stdout, re.M)}
         names[start] = "Main__"
-        routines = Counter()
+        routines, calls = Counter(), Counter()
         for f in ET.parse(profile).getroot().iter("function"):
             name = names.get(int(f.get("addr"), 16), "(object routines)")
             routines[name] += int(f.get("self_ops"))
+            calls[name] += int(f.get("call_count"))
         opcodes = Counter({
             OPCODE_NAMES.get(int(op, 16), op): int(n) for op, n in
             re.findall(r"GLULXE_OPCODE_COUNT_(0x[0-9A-F]+)=(\d+)", run.stderr)})
         return {"count": int(count[1]), "seconds": seconds, "output": run.stdout,
-                "routines": routines, "opcodes": opcodes}
+                "routines": routines, "calls": calls, "opcodes": opcodes}
 
 
 def change(old, new):
     return f"{(new / old - 1) * 100:+.1f}%" if old else "new"
 
 
-def details(title, old, new):
-    print(f"\n  {title:<30} {'upstream':>12} {'llvm':>12} {'difference':>12}")
+def details(title, old, new, calls=None):
+    print(f"\n  {title:<30} {'upstream':>12} {'llvm':>12} {'difference':>12}"
+          + (f" {'calls':>10}" if calls else ""))
     keys = sorted(old.keys() | new.keys(), key=lambda k: (-abs(new[k] - old[k]), k))
     for key in keys[:15]:
         if old[key] != new[key]:
-            print(f"  {key:<30} {old[key]:>12} {new[key]:>12} {new[key] - old[key]:>+12}")
+            print(f"  {key:<30} {old[key]:>12} {new[key]:>12} {new[key] - old[key]:>+12}"
+                  + (f" {calls[key]:>10}" if calls else ""))
 
 
 def main():
@@ -132,7 +135,7 @@ def main():
               f"{change(up['count'], llvm['count']):>8} "
               f"{up['seconds']:>8.2f} {llvm['seconds']:>7.2f} {timed:>7}{note}", flush=True)
         if chosen:
-            details("routine", up["routines"], llvm["routines"])
+            details("routine", up["routines"], llvm["routines"], llvm["calls"])
             details("opcode", up["opcodes"], llvm["opcodes"])
             print()
 
