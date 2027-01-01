@@ -7,6 +7,7 @@ instructions it executes. It only reports: nothing here is a pass/fail test.
 ```sh
 nix run                      # summary of every benchmark
 nix run . -- alu advent      # also break these down by routine
+nix run . -- --sort hot advent
 ```
 
 To test a local compiler tree, including uncommitted changes to tracked files:
@@ -17,6 +18,11 @@ nix run --override-input inform6-llvm git+file://$HOME/git/inform6-llvm
 
 To move to the latest pushed compiler: `nix flake update inform6-llvm`.
 To update upstream Inform 6: `nix flake update inform6-src`.
+
+Named benchmarks list routines by absolute instruction count difference
+(`--sort change`). Use `--sort hot` for the most instructions executed in
+the LLVM build, including ties with upstream, or `--sort regressions` and
+`--sort improvements` for the largest increases and decreases respectively.
 
 Named benchmarks compile a second time with `-k` to identify routines,
 including those defined inside objects. The runner checks that both builds
