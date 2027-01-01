@@ -4,6 +4,7 @@ With no arguments, prints a summary of every benchmark, and what it took to
 compile each. Given benchmark names,
 also shows which routines the instruction counts differ in.
 """
+import filecmp
 import os
 import re
 import resource
@@ -32,15 +33,40 @@ BENCHMARKS = {
 }
 
 
-def measure(compiler, source, args, script):
+def routine_names(compiler, source, args, tmp, story):
+    # Debug XML includes embedded routines even when the symbol table omits
+    # them. Keep debug generation out of the compiler time and peak RSS.
+    debug_story = f"{tmp}/debug.ulx"
+    build = subprocess.run([compiler, "-G", "-k", *args, source, debug_story],
+                           cwd=tmp, capture_output=True, text=True, errors="replace")
+    if build.returncode:
+        print(build.stdout[-500:], build.stderr[-500:])
+        return None
+    if not filecmp.cmp(story, debug_story, shallow=False):
+        print(f"{compiler}: -k changed the story; cannot match routine addresses")
+        return None
+    debug = ET.parse(f"{tmp}/gameinfo.dbg")
+    return {int(r.findtext("address")): r.findtext("identifier")
+            for r in debug.iter("routine") if r.findtext("identifier")}
+
+
+def profile_name(addr, names):
+    # Glulxe profiles output and Glk operations as synthetic functions.
+    if addr >= 0xF0000000:
+        return "(Glk)"
+    if addr >= 0xE0000000:
+        return "(interpreter output)"
+    return names.get(addr, "(unknown routine)")
+
+
+def measure(compiler, source, args, script, breakdown):
     """Compile and run one benchmark. Returns None if either step fails."""
     with tempfile.TemporaryDirectory() as tmp:
         story, profile = f"{tmp}/story.ulx", f"{tmp}/profile.xml"
-        # $!symbols=2 also prints the symbol table, for routine addresses.
         # GNU time measures the compiler alone: a child of this process would be
         # charged with the peak memory of Python.
         build = subprocess.run(["time", "-q", "-o", f"{tmp}/usage", "-f", "%U %S %M",
-                                compiler, "-G", "$!symbols=2", *args, source, story],
+                                compiler, "-G", *args, source, story],
                                cwd=tmp, capture_output=True, text=True, errors="replace")
         if build.returncode or not os.path.exists(story):
             print("\n".join(re.findall(r".*(?:[Ee]rror).*", build.stdout + build.stderr)[:5]))
@@ -58,16 +84,12 @@ def measure(compiler, source, args, script):
             print(run.stdout[-500:], run.stderr[-500:])
             return None
 
-        # Symbol values are offsets from Main__, whose address is in the story
-        # header. Routines defined inside objects have no symbol.
-        with open(story, "rb") as f:
-            start = int.from_bytes(f.read(28)[24:], "big")
-        names = {start + int(offset, 16): name for name, offset in
-                 re.findall(r"^ *\d+ +(\S+) .* ([0-9a-f]{4,}) +Routine\b", build.stdout, re.M)}
-        names[start] = "Main__"
+        names = routine_names(compiler, source, args, tmp, story) if breakdown else {}
+        if names is None:
+            return None
         routines, calls = Counter(), Counter()
         for f in ET.parse(profile).getroot().iter("function"):
-            name = names.get(int(f.get("addr"), 16), "(object routines)")
+            name = profile_name(int(f.get("addr"), 16), names)
             routines[name] += int(f.get("self_ops"))
             calls[name] += int(f.get("call_count"))
         return {"count": routines.total(), "seconds": seconds, "output": run.stdout,
@@ -110,7 +132,8 @@ def main():
           f"{'upstream':>8} {'llvm':>7} {'change':>7}")
     measured = []
     for name in chosen or BENCHMARKS:
-        results = [measure(c, *BENCHMARKS[name]) for c in COMPILERS.values()]
+        results = [measure(c, *BENCHMARKS[name], breakdown=bool(chosen))
+                   for c in COMPILERS.values()]
         if None in results:
             failed = [c for c, r in zip(COMPILERS, results) if r is None]
             print(f"{name:<25} failed with {' and '.join(failed)}")

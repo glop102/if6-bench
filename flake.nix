@@ -6,6 +6,7 @@
     inform6-llvm = {
       url = "git+ssh://git@github.com/glop102/inform6-llvm";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.inform6-upstream.follows = "inform6-src";
     };
     inform6-src = {
       url = "github:DavidKinder/Inform6";

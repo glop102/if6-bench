@@ -16,6 +16,13 @@ nix run --override-input inform6-llvm git+file://$HOME/git/inform6-llvm
 ```
 
 To move to the latest pushed compiler: `nix flake update inform6-llvm`.
+To update upstream Inform 6: `nix flake update inform6-src`.
+
+Named benchmarks compile a second time with `-k` to identify routines,
+including those defined inside objects. The runner checks that both builds
+produce identical story bytes. Only the first compilation contributes to
+compiler time and peak memory. The breakdown groups Glulxe's synthetic
+output and Glk entries separately. The calls column counts LLVM calls.
 
 | benchmark | what it is |
 |---|---|
